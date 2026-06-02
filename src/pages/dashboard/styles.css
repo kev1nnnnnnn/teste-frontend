@@ -1,0 +1,101 @@
+
+.dashboard {
+  padding: 24px;
+}
+
+/* HEADER */
+.dashboard__header {
+  margin-bottom: 24px;
+}
+
+.dashboard__title {
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.dashboard__subtitle {
+  font-size: 13px;
+  color: #777;
+}
+
+/* KPIs */
+.dashboard__kpis {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.kpi {
+  padding: 16px;
+  border-radius: 12px;
+}
+
+.kpi__label {
+  font-size: 12px;
+  color: #888;
+}
+
+.kpi__value {
+  font-size: 20px;
+  font-weight: 700;
+  margin-top: 6px;
+}
+
+/* CONTENT */
+.dashboard__content {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 16px;
+}
+
+/* CARDS */
+.dashboard__card {
+  border-radius: 12px;
+  padding: 16px;
+}
+
+.dashboard__card--large {
+  min-height: 360px;
+}
+
+.dashboard__card--small {
+  min-height: 360px;
+}
+
+/* HEADER CARD */
+.card__header {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.card__header h2 {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.card__hint {
+  font-size: 12px;
+  color: #888;
+}
+
+/* CHART */
+.chart-wrapper {
+  height: 300px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* INSIGHTS */
+.insights {
+  list-style: none;
+  padding: 0;
+}
+
+.insights li {
+  padding: 10px 0;
+  border-bottom: 1px solid #eee;
+  font-size: 13px;
+}
