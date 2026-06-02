@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import './styles.css'       
+import './styles.css'
 
 import { ref, onMounted, computed } from 'vue'
-import { getProducts } from '@/services/productsService'
 import { getUsers } from '@/services/userService'
+import { getRelatorioSql } from '@/services/relatorioService'
 
 import {
   Chart as ChartJS,
@@ -17,78 +17,64 @@ import { Doughnut } from 'vue-chartjs'
 
 ChartJS.register(Title, Tooltip, Legend, ArcElement)
 
+/* ======================
+   STATE
+====================== */
 const totalUsers = ref(0)
 const totalProducts = ref(0)
 
-
-const productsPerUser = ref<any[]>([])
+const usuariosMaisProdutos = ref<any[]>([])
+const produtoMaisCaro = ref<any[]>([])
+const faixaPreco = ref<any[]>([])
 
 /* ======================
    LOAD DATA
 ====================== */
 const loadDashboard = async () => {
   const usersRes = await getUsers()
-  const productsRes = await getProducts()
+  const relatorioRes = await getRelatorioSql()
 
   const users = usersRes.data
-  const products = productsRes.data
+  const data = relatorioRes.data
 
   totalUsers.value = users.length
-  totalProducts.value = products.length
 
-  const grouped: Record<string, number> = {}
+  usuariosMaisProdutos.value = data.usuarios_mais_produtos
+  produtoMaisCaro.value = data.produto_mais_caro_por_usuario
+  faixaPreco.value = data.faixa_preco_produtos
 
-  products.forEach((p: any) => {
-    const name = p.user?.nome || 'Sem usuário'
-    grouped[name] = (grouped[name] || 0) + 1
-  })
-
-  productsPerUser.value = Object.entries(grouped)
+  // soma total de produtos (ranking)
+  totalProducts.value = usuariosMaisProdutos.value.reduce(
+    (acc: number, item: any) => acc + Number(item.total_produtos),
+    0
+  )
 }
 
-
+/* ======================
+   COMPUTED
+====================== */
 const avgProductsPerUser = computed(() => {
   if (!totalUsers.value) return 0
   return (totalProducts.value / totalUsers.value).toFixed(1)
 })
 
-const topUser = computed(() => {
-  if (!productsPerUser.value.length) return '-'
-
-  const sorted = [...productsPerUser.value].sort((a, b) => b[1] - a[1])
-  return sorted[0][0]
-})
-
 /* ======================
-   CHART
+   CHART (RANKING USUÁRIOS)
 ====================== */
 const chartData = computed(() => {
-  const top = productsPerUser.value.slice(0, 5)
-
-  const other = productsPerUser.value
-    .slice(5)
-    .reduce((acc, [, v]) => acc + v, 0)
-
-  const labels = top.map(([name]) => name)
-  const data = top.map(([, value]) => value)
-
-  if (other > 0) {
-    labels.push('Outros')
-    data.push(other)
-  }
+  const top = usuariosMaisProdutos.value.slice(0, 5)
 
   return {
-    labels,
+    labels: top.map((u: any) => u.nome),
     datasets: [
       {
-        data,
+        data: top.map((u: any) => Number(u.total_produtos)),
         backgroundColor: [
           '#42A5F5',
           '#66BB6A',
           '#FFA726',
           '#EF5350',
-          '#AB47BC',
-          '#90A4AE'
+          '#AB47BC'
         ]
       }
     ]
@@ -103,80 +89,125 @@ const chartOptions = {
 
 onMounted(loadDashboard)
 </script>
-
 <template>
-  <v-container class="dashboard">
+  <v-container class="dashboard pa-6">
 
     <!-- HEADER -->
-    <header class="dashboard__header">
+    <header class="dashboard__header mb-6">
       <div>
-        <h1 class="dashboard__title">Dashboard</h1>
-        <p class="dashboard__subtitle">
-          Visão geral do sistema
+        <h1 class="text-h5 font-weight-bold">Dashboard SQL</h1>
+        <p class="text-medium-emphasis">
+          Visão geral inteligente do sistema
         </p>
       </div>
     </header>
 
-    <section class="dashboard__kpis">
+    <!-- KPI CARDS -->
+    <section class="kpi-grid mb-6">
 
-      <v-card class="kpi">
-        <div class="kpi__label">Usuários</div>
-        <div class="kpi__value">{{ totalUsers }}</div>
+      <v-card class="kpi-card elevation-1">
+        <div class="kpi-title">Usuários</div>
+        <div class="kpi-value">{{ totalUsers }}</div>
       </v-card>
 
-      <v-card class="kpi">
-        <div class="kpi__label">Produtos</div>
-        <div class="kpi__value">{{ totalProducts }}</div>
+      <v-card class="kpi-card elevation-1">
+        <div class="kpi-title">Produtos</div>
+        <div class="kpi-value">{{ totalProducts }}</div>
       </v-card>
 
-      <v-card class="kpi">
-        <div class="kpi__label">Média por usuário</div>
-        <div class="kpi__value">{{ avgProductsPerUser }}</div>
+      <v-card class="kpi-card elevation-1">
+        <div class="kpi-title">Média por usuário</div>
+        <div class="kpi-value">{{ avgProductsPerUser }}</div>
       </v-card>
 
     </section>
 
-    <!-- CONTENT -->
-    <main class="dashboard__content">
+    <!-- MAIN CONTENT -->
+    <section class="dashboard-grid">
 
       <!-- CHART -->
-      <section class="dashboard__card dashboard__card--large">
-
-        <header class="card__header">
-          <h2>Produtos por usuário</h2>
-          <span class="card__hint">Top distribuição</span>
-        </header>
+      <v-card class="card card-large elevation-2">
+        <div class="card-header">
+          <h3>Top usuários</h3>
+          <span>Distribuição SQL</span>
+        </div>
 
         <div class="chart-wrapper">
           <Doughnut :data="chartData" :options="chartOptions" />
         </div>
+      </v-card>
 
-      </section>
+      <!-- USERS -->
+      <v-card class="card elevation-1">
+        <div class="card-header">
+          <h3>Usuários ativos</h3>
+        </div>
 
-      <!-- INSIGHTS -->
-      <aside class="dashboard__card dashboard__card--small">
+        <div class="list">
+          <div
+            v-for="u in usuariosMaisProdutos"
+            :key="u.id"
+            class="list-item"
+          >
+            <div class="avatar">{{ u.nome.charAt(0) }}</div>
 
-        <header class="card__header">
-          <h2>Insights</h2>
-        </header>
+            <div class="info">
+              <div class="name">{{ u.nome }}</div>
+              <div class="meta">{{ u.total_produtos }} produtos</div>
+            </div>
+          </div>
+        </div>
+      </v-card>
 
-        <ul class="insights">
-          <li>
-            <strong>Top usuário:</strong> {{ topUser }}
-          </li>
+      <!-- PRODUTO MAIS CARO -->
+      <v-card class="card elevation-1">
+        <div class="card-header">
+          <h3>Produto mais caro</h3>
+        </div>
 
-          <li>
-            <strong>Total produtos:</strong> {{ totalProducts }}
-          </li>
+        <div class="list">
+          <div
+            v-for="p in produtoMaisCaro"
+            :key="p.user_id"
+            class="list-item"
+          >
+            <div class="badge">💰</div>
 
-          <li>
-            <strong>Status:</strong> Sistema saudável
-          </li>
-        </ul>
+            <div class="info">
+              <div class="name">{{ p.usuario }}</div>
+              <div class="meta">
+                {{ p.produto }} — R$ {{ p.preco }}
+              </div>
+            </div>
+          </div>
+        </div>
+      </v-card>
 
-      </aside>
+      <!-- FAIXA DE PREÇO -->
+      <v-card class="card elevation-1">
+        <div class="card-header">
+          <h3>Faixa de preço</h3>
+        </div>
 
-    </main>
+        <div class="list">
+          <div
+            v-for="f in faixaPreco"
+            :key="f.faixa_preco"
+            class="list-item"
+          >
+            <div class="badge">📊</div>
+
+            <div class="info">
+              <div class="name">{{ f.faixa_preco }}</div>
+              <div class="meta">
+                {{ f.total_produtos }} produtos
+              </div>
+            </div>
+          </div>
+        </div>
+      </v-card>
+
+    </section>
 
   </v-container>
 </template>

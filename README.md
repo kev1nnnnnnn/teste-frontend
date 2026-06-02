@@ -21,3 +21,5 @@ Interface web para gerenciamento de **Usuários e Produtos**, consumindo API Lar
 git clone https://github.com/SEU_USUARIO/SEU_REPOSITORIO.git
 cd frontend
 npm run dev
+
+![alt text](image.png)

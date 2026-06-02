@@ -1,101 +1,101 @@
-
 .dashboard {
-  padding: 24px;
+  background: #121212;
 }
 
-/* HEADER */
-.dashboard__header {
-  margin-bottom: 24px;
-}
-
-.dashboard__title {
-  font-size: 22px;
-  font-weight: 700;
-}
-
-.dashboard__subtitle {
-  font-size: 13px;
-  color: #777;
-}
-
-/* KPIs */
-.dashboard__kpis {
+/* GRID KPIs */
+.kpi-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 16px;
-  margin-bottom: 24px;
 }
 
-.kpi {
-  padding: 16px;
-  border-radius: 12px;
+.kpi-card {
+  padding: 18px;
+  border-radius: 14px;
 }
 
-.kpi__label {
-  font-size: 12px;
-  color: #888;
+.kpi-title {
+  font-size: 13px;
+  color: #6b7280;
 }
 
-.kpi__value {
-  font-size: 20px;
+.kpi-value {
+  font-size: 26px;
   font-weight: 700;
   margin-top: 6px;
 }
 
-/* CONTENT */
-.dashboard__content {
+/* GRID PRINCIPAL */
+.dashboard-grid {
   display: grid;
-  grid-template-columns: 2fr 1fr;
+  grid-template-columns: 2fr 1fr 1fr;
   gap: 16px;
 }
 
 /* CARDS */
-.dashboard__card {
-  border-radius: 12px;
+.card {
   padding: 16px;
+  border-radius: 14px;
 }
 
-.dashboard__card--large {
-  min-height: 360px;
+.card-large {
+  grid-column: span 2;
 }
 
-.dashboard__card--small {
-  min-height: 360px;
-}
-
-/* HEADER CARD */
-.card__header {
+.card-header {
   display: flex;
   justify-content: space-between;
   margin-bottom: 12px;
 }
 
-.card__header h2 {
-  font-size: 14px;
+.card-header h3 {
+  font-size: 15px;
   font-weight: 600;
 }
 
-.card__hint {
+/* LIST */
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.list-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px;
+  border-radius: 10px;
+  
+}
+
+.avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #6366f1;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+}
+
+.badge {
+  font-size: 18px;
+}
+
+.info .name {
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.info .meta {
   font-size: 12px;
-  color: #888;
+  color: #6b7280;
 }
 
 /* CHART */
 .chart-wrapper {
-  height: 300px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-
-/* INSIGHTS */
-.insights {
-  list-style: none;
-  padding: 0;
-}
-
-.insights li {
-  padding: 10px 0;
-  border-bottom: 1px solid #eee;
-  font-size: 13px;
+  height: 260px;
 }
