@@ -22,4 +22,9 @@ git clone https://github.com/SEU_USUARIO/SEU_REPOSITORIO.git
 cd frontend
 npm run dev
 
+<<<<<<< HEAD
 ![alt text](image.png)
+=======
+
+
+>>>>>>> 46be23592a314243d4a6dc3b9c00f0cd52c66ac1
