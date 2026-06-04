@@ -18,13 +18,9 @@ Interface web para gerenciamento de **Usuários e Produtos**, consumindo API Lar
 ## Clonar o projeto
 
 ```bash
-git clone https://github.com/SEU_USUARIO/SEU_REPOSITORIO.git
+git clone https://github.com/kev1nnnnnnn/teste-frontend
 cd frontend
+npm install
 npm run dev
 
-<<<<<<< HEAD
-![alt text](image.png)
-=======
 
-
->>>>>>> 46be23592a314243d4a6dc3b9c00f0cd52c66ac1
